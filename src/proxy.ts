@@ -1,0 +1,26 @@
+import { auth } from "@/auth";
+import { NextResponse } from "next/server";
+
+export const proxy = auth((req) => {
+  const isLoggedIn = !!req.auth;
+  const { pathname } = req.nextUrl;
+
+  const isAuthPage =
+    pathname.startsWith("/signIn") ||
+    pathname.startsWith("/signUp") ||
+    pathname.startsWith("/register");
+
+  if (!isLoggedIn && pathname === "/") {
+    return NextResponse.redirect(new URL("/signIn", req.url));
+  }
+
+  if (isLoggedIn && isAuthPage) {
+    return NextResponse.redirect(new URL("/", req.url));
+  }
+
+  return NextResponse.next();
+});
+
+export const config = {
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
+};
